@@ -24,6 +24,10 @@ import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 // Mengimpor kelas MouseEvent untuk membaca detail aksi mouse pada kartu hewan
 import java.awt.event.MouseEvent;
+// Mengimpor kelas WindowAdapter untuk menangani event tombol tutup (X) pada jendela
+import java.awt.event.WindowAdapter;
+// Mengimpor kelas WindowEvent untuk menerima informasi event penutupan jendela
+import java.awt.event.WindowEvent;
 // Mengimpor BufferedImage untuk menampung piksel ikon aplikasi
 import java.awt.image.BufferedImage;
 // Mengimpor File untuk mengecek keberadaan file gambar di folder project
@@ -32,6 +36,8 @@ import java.io.File;
 import javax.swing.BorderFactory;
 // Mengimpor ImageIcon untuk menampilkan gambar hewan pada JLabel
 import javax.swing.ImageIcon;
+// Mengimpor JButton untuk membuat tombol "Sapa Mereka!" di bagian bawah jendela
+import javax.swing.JButton;
 // Mengimpor JFrame sebagai kelas induk jendela utama aplikasi
 import javax.swing.JFrame;
 // Mengimpor JLabel untuk menampilkan gambar hewan, teks pengganti, dan suara hewan
@@ -70,6 +76,17 @@ public class Main extends JFrame {
         buatMenuBar();
         // Memasang panel galeri yang berisi tiga kartu hewan di bagian tengah frame
         add(buatPanelGaleri(), BorderLayout.CENTER);
+        // Memasang tombol sapa di bagian bawah frame agar membentang selebar jendela
+        add(buatTombolSapa(), BorderLayout.SOUTH);
+        // Memasang WindowAdapter agar tombol X memanggil konfirmasi keluar yang sama dengan menu Keluar
+        addWindowListener(new WindowAdapter() {
+            // Dipanggil saat pengguna menekan tombol silang (X) pada pojok kanan atas jendela
+            @Override
+            public void windowClosing(WindowEvent e) {
+                // Memanggil method konfirmasi keluar terpusat
+                konfirmasiKeluar();
+            }
+        });
     }
 
     // Method ini mengatur judul, ukuran, posisi, layout, dan ikon jendela utama
@@ -378,6 +395,42 @@ public class Main extends JFrame {
 
         // Mengembalikan panel kartu yang sudah lengkap beserta event-nya
         return kartu;
+    }
+
+    // Method ini membuat tombol "Sapa Mereka!" di bagian bawah jendela
+    private JButton buatTombolSapa() {
+        // Membuat tombol dengan teks "Sapa Mereka!" sesuai ketentuan
+        JButton tombolSapa = new JButton("Sapa Mereka!");
+        // Mengatur huruf tombol menjadi tebal agar menonjol sebagai tombol aksi utama
+        tombolSapa.setFont(new Font("SansSerif", Font.BOLD, 12));
+        // Mengubah kursor menjadi bentuk tangan saat diarahkan ke tombol
+        tombolSapa.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        // Menambahkan padding vertikal agar tinggi tombol nyaman diklik
+        tombolSapa.setBorder(BorderFactory.createCompoundBorder(
+                // Menjaga border bawaan tombol tetap rapi
+                tombolSapa.getBorder(),
+                // Memberi ruang ekstra di atas dan bawah teks tombol
+                BorderFactory.createEmptyBorder(4, 10, 4, 10)
+        ));
+        // Memasang ActionListener untuk menampilkan dialog Sapaan Terkirim saat tombol diklik
+        tombolSapa.addActionListener(e -> JOptionPane.showMessageDialog(
+                // Menjadikan frame utama sebagai induk posisi dialog
+                this,
+                // Menyusun empat baris pesan sapaan sesuai Gambar 2
+                "Halo teman-teman kecil!\n"
+                        // Baris sapaan kedua menampilkan suara Anjing
+                        + "Anjing: Guk Guk!\n"
+                        // Baris sapaan ketiga menampilkan suara Kucing
+                        + "Kucing: Meow Meow!\n"
+                        // Baris sapaan keempat menampilkan suara Hamster
+                        + "Hamster: Ciittt Cittt!",
+                // Menetapkan judul dialog menjadi Sapaan Terkirim sesuai ketentuan
+                "Sapaan Terkirim",
+                // Menampilkan ikon informasi bawaan sistem operasi
+                JOptionPane.INFORMATION_MESSAGE
+        ));
+        // Mengembalikan tombol yang sudah dikonfigurasi untuk dipasang di BorderLayout.SOUTH
+        return tombolSapa;
     }
 
     // Method terpusat untuk menampilkan dialog konfirmasi sebelum menutup aplikasi
