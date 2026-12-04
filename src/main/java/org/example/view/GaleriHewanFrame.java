@@ -107,9 +107,9 @@ public class GaleriHewanFrame extends JFrame {
         panelGaleri.setBorder(BorderFactory.createEmptyBorder(20, 25, 10, 25));
 
         Hewan[] daftarHewan = {
-                new Hewan("Anjing", "dog.jpg", "Guk Guk", "Halo! Ayo main lempar bola denganku!"),
-                new Hewan("Kucing", "cat.jpg", "Meow Meow", "Meow~ Elus kepalaku dong!"),
-                new Hewan("Hamster", "hamster.jpg", "Ciittt Cittt", "Ciittt! Aku lagi nyimpen kuaci di pipi!")
+                new Hewan("Anjing", "dog.jpg", "Guk Guk", "gukk gukk, ayo kita main !"),
+                new Hewan("Kucing", "cat.jpg", "Meow Meow", "miaww aku si oyenn!"),
+                new Hewan("Hamster", "hamster.jpg", "Ciittt Cittt", "citt citt aku hamster kecil lucu!!")
         };
 
         // Bangun ketiga kartu menggunakan satu method yang sama secara berulang
