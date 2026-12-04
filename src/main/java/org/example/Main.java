@@ -1,19 +1,41 @@
 package org.example;
 
-// Mengimpor kelas AWT untuk pengaturan layout, warna, dan ikon jendela
+// Mengimpor kelas AWT untuk pengaturan layout, warna, kursor, dan ikon jendela
 import java.awt.BorderLayout;
 // Mengimpor kelas Color untuk pewarnaan komponen antarmuka
 import java.awt.Color;
+// Mengimpor kelas Cursor untuk mengubah kursor menjadi bentuk tangan saat diarahkan ke komponen interaktif
+import java.awt.Cursor;
+// Mengimpor kelas Dimension untuk menetapkan ukuran tetap kotak gambar 190x190 piksel
+import java.awt.Dimension;
+// Mengimpor kelas Font untuk mengatur ketebalan huruf label suara
+import java.awt.Font;
 // Mengimpor kelas Graphics2D untuk menggambar ikon jendela secara programatik
 import java.awt.Graphics2D;
+// Mengimpor kelas GridLayout untuk menyusun tiga kartu hewan dalam satu baris tiga kolom
+import java.awt.GridLayout;
+// Mengimpor kelas Image untuk mengubah ukuran gambar hewan secara proporsional tanpa memotong
+import java.awt.Image;
 // Mengimpor kelas RenderingHints agar gambar ikon terlihat halus
 import java.awt.RenderingHints;
-// Mengimpor BufferedImage untuk menampung piksel ikon aplikasi
-import java.awt.image.BufferedImage;
 // Mengimpor kelas KeyEvent untuk mendefinisikan shortcut tombol keyboard pada menu
 import java.awt.event.KeyEvent;
+// Mengimpor kelas MouseAdapter untuk menangani event hover dan klik pada gambar hewan
+import java.awt.event.MouseAdapter;
+// Mengimpor kelas MouseEvent untuk membaca detail aksi mouse pada kartu hewan
+import java.awt.event.MouseEvent;
+// Mengimpor BufferedImage untuk menampung piksel ikon aplikasi
+import java.awt.image.BufferedImage;
+// Mengimpor File untuk mengecek keberadaan file gambar di folder project
+import java.io.File;
+// Mengimpor BorderFactory untuk memberi padding dan border sorotan biru pada gambar
+import javax.swing.BorderFactory;
+// Mengimpor ImageIcon untuk menampilkan gambar hewan pada JLabel
+import javax.swing.ImageIcon;
 // Mengimpor JFrame sebagai kelas induk jendela utama aplikasi
 import javax.swing.JFrame;
+// Mengimpor JLabel untuk menampilkan gambar hewan, teks pengganti, dan suara hewan
+import javax.swing.JLabel;
 // Mengimpor JMenu untuk membuat menu File dan Bantuan pada menu bar
 import javax.swing.JMenu;
 // Mengimpor JMenuBar sebagai wadah menu utama di bagian atas jendela
@@ -22,12 +44,20 @@ import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 // Mengimpor JOptionPane untuk menampilkan dialog pesan dan konfirmasi
 import javax.swing.JOptionPane;
+// Mengimpor JPanel sebagai wadah tata letak galeri dan setiap kartu hewan
+import javax.swing.JPanel;
+// Mengimpor JPopupMenu untuk improvisasi menu klik kanan pada gambar hewan
+import javax.swing.JPopupMenu;
 // Mengimpor KeyStroke untuk memasang kombinasi shortcut keyboard pada item menu
 import javax.swing.KeyStroke;
+// Mengimpor SwingConstants untuk memusatkan posisi gambar dan teks pada JLabel
+import javax.swing.SwingConstants;
 // Mengimpor SwingUtilities agar UI dijalankan pada Event Dispatch Thread
 import javax.swing.SwingUtilities;
 // Mengimpor UIManager untuk menerapkan tampilan bawaan sistem operasi
 import javax.swing.UIManager;
+// Mengimpor Border untuk menyimpan tipe border normal dan border sorotan
+import javax.swing.border.Border;
 
 // Kelas utama mewarisi JFrame agar berperan langsung sebagai jendela aplikasi Galeri Hewan
 public class Main extends JFrame {
@@ -38,6 +68,8 @@ public class Main extends JFrame {
         aturFrame();
         // Memasang menu bar File dan Bantuan beserta seluruh aksinya
         buatMenuBar();
+        // Memasang panel galeri yang berisi tiga kartu hewan di bagian tengah frame
+        add(buatPanelGaleri(), BorderLayout.CENTER);
     }
 
     // Method ini mengatur judul, ukuran, posisi, layout, dan ikon jendela utama
@@ -158,6 +190,194 @@ public class Main extends JFrame {
         menuBar.add(menuBantuan);
         // Memasang menu bar yang sudah lengkap ke frame utama
         setJMenuBar(menuBar);
+    }
+
+    // Method ini membuat panel tengah berisi tiga kartu hewan dalam satu baris tiga kolom
+    private JPanel buatPanelGaleri() {
+        // Menggunakan GridLayout 1 baris 3 kolom dengan jarak horizontal 20 piksel antarkartu
+        JPanel panelGaleri = new JPanel(new GridLayout(1, 3, 20, 10));
+        // Menetapkan warna latar belakang putih agar bersih sesuai tampilan pada Gambar 1
+        panelGaleri.setBackground(Color.WHITE);
+        // Memberi jarak (padding) di setiap sisi panel agar kartu tidak menempel ke tepi jendela
+        panelGaleri.setBorder(BorderFactory.createEmptyBorder(20, 25, 10, 25));
+
+        // Menambahkan kartu pertama (Anjing) menggunakan method pembuat kartu yang sama
+        panelGaleri.add(buatKartuHewan("Anjing", "dog.jpg", "Guk Guk", "Halo! Ayo main lempar bola denganku!"));
+        // Menambahkan kartu kedua (Kucing) di posisi tengah
+        panelGaleri.add(buatKartuHewan("Kucing", "cat.jpg", "Meow Meow", "Meow~ Elus kepalaku dong!"));
+        // Menambahkan kartu ketiga (Hamster) di posisi paling kanan
+        panelGaleri.add(buatKartuHewan("Hamster", "hamster.jpg", "Ciittt Cittt", "Ciittt! Aku lagi nyimpen kuaci di pipi!"));
+
+        // Mengembalikan panel galeri yang sudah berisi ketiga kartu hewan
+        return panelGaleri;
+    }
+
+    // Method tunggal yang dipanggil berulang untuk membangun satu kartu hewan lengkap dengan mouse event
+    private JPanel buatKartuHewan(String namaHewan, String namaFile, String suara, String sapaan) {
+        // Membuat panel kartu dengan BorderLayout agar gambar di tengah dan label suara di bawah
+        JPanel kartu = new JPanel(new BorderLayout(0, 12));
+        // Menyamakan warna latar kartu menjadi putih agar menyatu dengan panel galeri
+        kartu.setBackground(Color.WHITE);
+
+        // Membuat label penampung gambar hewan dengan perataan tengah
+        JLabel labelGambar = new JLabel("", SwingConstants.CENTER);
+        // Menetapkan ukuran tetap 190x190 piksel sesuai ketentuan
+        labelGambar.setPreferredSize(new Dimension(190, 190));
+        // Mengubah kursor menjadi bentuk tangan saat diarahkan ke gambar sebagai penanda interaktif
+        labelGambar.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        // Menambahkan tooltip saat kursor diam di atas gambar sebagai improvisasi UX
+        labelGambar.setToolTipText("Klik untuk menyapa " + namaHewan);
+
+        // Menyiapkan border kosong selebar 2 piksel saat normal agar posisi gambar tidak bergeser saat hover
+        Border borderNormal = BorderFactory.createEmptyBorder(2, 2, 2, 2);
+        // Menyiapkan warna biru cerah untuk border dan teks saat kondisi hover
+        Color warnaBiruSorotan = new Color(0, 102, 204);
+        // Menyiapkan border garis biru selebar 2 piksel saat kursor masuk ke area gambar
+        Border borderHover = BorderFactory.createLineBorder(warnaBiruSorotan, 2);
+        // Memasang border normal pada keadaan awal sebelum hover terjadi
+        labelGambar.setBorder(borderNormal);
+
+        // Membungkus label gambar ke panel berpusat agar ukuran gambar selalu tepat 190x190 piksel
+        JPanel pembungkusGambar = new JPanel();
+        // Menjaga latar pembungkus tetap putih agar serasi dengan latar kartu
+        pembungkusGambar.setBackground(Color.WHITE);
+        // Memasukkan label gambar ke dalam panel pembungkus
+        pembungkusGambar.add(labelGambar);
+
+        // Mengecek keberadaan file gambar di folder root project
+        File fileGambar = new File(namaFile);
+        // Memuat dan mengubah ukuran gambar jika file ditemukan dan bukan direktori
+        if (fileGambar.exists() && fileGambar.isFile()) {
+            // Membaca gambar asli dari file menggunakan ImageIcon
+            ImageIcon ikonAsli = new ImageIcon(namaFile);
+            // Mengubah ukuran gambar menjadi 190x190 piksel secara halus tanpa memotong bagian gambar
+            Image gambarSkala = ikonAsli.getImage().getScaledInstance(190, 190, Image.SCALE_SMOOTH);
+            // Memasang gambar hasil perubahan ukuran ke dalam label
+            labelGambar.setIcon(new ImageIcon(gambarSkala));
+        // Menangani kasus ketika file gambar tidak ditemukan agar program tidak error
+        } else {
+            // Menampilkan teks pengganti nama file tidak ditemukan sesuai ketentuan
+            labelGambar.setText("[" + namaFile + " tidak ditemukan]");
+            // Mengaktifkan sifat opaque agar warna latar abu-abu terlihat pada JLabel
+            labelGambar.setOpaque(true);
+            // Mengatur latar belakang label pengganti menjadi abu-abu
+            labelGambar.setBackground(Color.LIGHT_GRAY);
+        }
+
+        // Membuat label suara di bawah gambar dengan posisi teks rata tengah
+        JLabel labelSuara = new JLabel(suara, SwingConstants.CENTER);
+        // Menggunakan huruf tebal sesuai ketentuan label suara
+        labelSuara.setFont(new Font("SansSerif", Font.BOLD, 13));
+        // Menetapkan warna teks awal menjadi hitam
+        labelSuara.setForeground(Color.BLACK);
+
+        // Membuat menu klik kanan sebagai improvisasi interaksi tambahan pada kartu hewan
+        JPopupMenu popupMenu = new JPopupMenu();
+        // Menambahkan opsi menu klik kanan untuk menyapa hewan ini secara langsung
+        JMenuItem popupSapa = new JMenuItem("Sapa " + namaHewan);
+        // Memasang aksi klik pada item popup untuk memunculkan dialog sapaan hewan terkait
+        popupSapa.addActionListener(e -> JOptionPane.showMessageDialog(
+                // Menjadikan frame ini sebagai induk posisi dialog
+                this,
+                // Format pesan sapaan sesuai ketentuan tabel mouseClicked
+                namaHewan + " berkata: \"" + sapaan + "\"",
+                // Judul dialog sesuai ketentuan tabel mouseClicked
+                "Sapa " + namaHewan,
+                // Menampilkan ikon informasi
+                JOptionPane.INFORMATION_MESSAGE
+        ));
+        // Menambahkan opsi menu klik kanan kedua untuk menyapa semua hewan sekaligus
+        JMenuItem popupSapaSemua = new JMenuItem("Sapa Semua Hewan");
+        // Memasang aksi klik pada opsi kedua agar menampilkan dialog sapaan massal
+        popupSapaSemua.addActionListener(e -> JOptionPane.showMessageDialog(
+                // Menjadikan frame ini sebagai induk posisi dialog
+                this,
+                // Pesan dialog sapaan massal
+                "Semua hewan senang disapa olehmu!",
+                // Judul default dialog informasi
+                "Message",
+                // Menampilkan ikon informasi
+                JOptionPane.INFORMATION_MESSAGE
+        ));
+        // Memasukkan opsi sapaan individu ke popup menu
+        popupMenu.add(popupSapa);
+        // Memasukkan opsi sapaan semua hewan ke popup menu
+        popupMenu.add(popupSapaSemua);
+
+        // Memasang MouseAdapter pada label gambar untuk menangani event hover, klik kiri, dan klik kanan
+        labelGambar.addMouseListener(new MouseAdapter() {
+            // Dipanggil saat kursor masuk ke area gambar hewan
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                // Memberi border biru pada gambar sebagai tanda sorotan aktif
+                labelGambar.setBorder(borderHover);
+                // Mengubah warna teks suara menjadi biru
+                labelSuara.setForeground(warnaBiruSorotan);
+                // Menambahkan tanda seru di akhir teks suara
+                labelSuara.setText(suara + "!");
+            }
+
+            // Dipanggil saat kursor keluar dari area gambar hewan
+            @Override
+            public void mouseExited(MouseEvent e) {
+                // Mengembalikan border gambar ke keadaan normal tanpa garis biru
+                labelGambar.setBorder(borderNormal);
+                // Mengembalikan warna teks suara menjadi hitam seperti semula
+                labelSuara.setForeground(Color.BLACK);
+                // Menghapus tanda seru agar teks suara kembali seperti semula
+                labelSuara.setText(suara);
+            }
+
+            // Dipanggil saat gambar hewan diklik oleh pengguna
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                // Memastikan dialog sapaan hanya muncul saat tombol kiri mouse diklik
+                if (SwingUtilities.isLeftMouseButton(e)) {
+                    // Menampilkan dialog sapaan spesifik sesuai hewan yang diklik
+                    JOptionPane.showMessageDialog(
+                            // Menjadikan frame utama sebagai induk posisi dialog
+                            Main.this,
+                            // Menyusun pesan sapaan sesuai format yang ditentukan
+                            namaHewan + " berkata: \"" + sapaan + "\"",
+                            // Menetapkan judul dialog sesuai nama hewan yang diklik
+                            "Sapa " + namaHewan,
+                            // Menampilkan ikon informasi pada dialog
+                            JOptionPane.INFORMATION_MESSAGE
+                    );
+                }
+            }
+
+            // Dipanggil saat tombol mouse ditekan untuk mendeteksi pemicu popup klik kanan
+            @Override
+            public void mousePressed(MouseEvent e) {
+                // Menampilkan popup menu jika aksi mouse merupakan pemicu popup sistem
+                tampilkanPopupJikaSesuai(e);
+            }
+
+            // Dipanggil saat tombol mouse dilepas untuk mendeteksi pemicu popup di Windows
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                // Menampilkan popup menu jika aksi mouse merupakan pemicu popup sistem
+                tampilkanPopupJikaSesuai(e);
+            }
+
+            // Helper lokal untuk menampilkan popup menu klik kanan pada koordinat kursor
+            private void tampilkanPopupJikaSesuai(MouseEvent e) {
+                // Mengecek apakah event mouse merupakan pemicu menu konteks klik kanan
+                if (e.isPopupTrigger()) {
+                    // Menampilkan popup menu tepat di posisi kursor pada label gambar
+                    popupMenu.show(e.getComponent(), e.getX(), e.getY());
+                }
+            }
+        });
+
+        // Menempatkan panel pembungkus gambar di bagian tengah kartu
+        kartu.add(pembungkusGambar, BorderLayout.CENTER);
+        // Menempatkan label suara di bagian bawah kartu
+        kartu.add(labelSuara, BorderLayout.SOUTH);
+
+        // Mengembalikan panel kartu yang sudah lengkap beserta event-nya
+        return kartu;
     }
 
     // Method terpusat untuk menampilkan dialog konfirmasi sebelum menutup aplikasi
